@@ -1,0 +1,7 @@
+# Dependências (vão aparecer quando o projeto usar Electron)
+node_modules/
+
+# Arquivos do sistema e do editor
+.DS_Store
+Thumbs.db
+.vscode/

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Desktop Pet</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <div id="modal" class="modal-fundo escondido">
+    <div class="modal-janela">
+        <p id="txt-modal"></p>
+        <button id="btn-fechar-modal">OK</button>
+    </div>
+</div>
+
+    <h1>Meu Desktop Pet</h1>
+    <h2 id="txt-nome"></h2>
+
+    <p>Estado: <span id="txt-estado"></span></p>
+    <p>Fome: <span id="txt-fome"></span></p>
+    <div class="barra">
+    <div class="barra-preenchimento" id="barra-fome"></div>
+    </div>
+    <p>Sede: <span id="txt-sede"></span></p>
+    <div class="barra">
+    <div class="barra-preenchimento" id="barra-sede"></div>
+    </div>
+    <p>Energia: <span id="txt-energia"></span></p>
+    <div class="barra">
+    <div class="barra-preenchimento" id="barra-energia"></div>
+    </div>
+    <p>Higiene: <span id="txt-higiene"></span></p>
+    <div class="barra">
+    <div class="barra-preenchimento" id="barra-higiene"></div>
+    </div>
+
+    <button id="btn-alimentar">Alimentar</button>
+    <button id="btn-beber">Beber</button>
+    <button id="btn-banho">Banho</button>
+
+    <script src="js/pet.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/needs.js"></script>
+    <script src="js/actions.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/main.js"></script>
+
+</body>
+</html>
