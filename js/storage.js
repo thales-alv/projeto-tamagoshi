@@ -7,21 +7,59 @@ function salvar() {
 
 function carregar() {
     const textoSalvo = localStorage.getItem("pets");
+    const saveAntigo = localStorage.getItem("pet");
 
     if (textoSalvo !== null) {
         pets = JSON.parse(textoSalvo);
-        return;
-    }
-
-    // Migração: saves antigos guardavam UM pet na chave "pet".
-    // Se existir um, ele vira o primeiro pet da coleção, já ativo.
-    const saveAntigo = localStorage.getItem("pet");
-    if (saveAntigo !== null) {
+    } else if (saveAntigo !== null) {
+        // Saves bem antigos guardavam UM pet na chave "pet".
+        // Ele vira o primeiro pet da coleção, já ativo.
         const petAntigo = JSON.parse(saveAntigo);
         petAntigo.ativo = true;
         pets = [petAntigo];
         localStorage.removeItem("pet");
     }
+
+    // Atualiza pets salvos em versões antigas do jogo
+    for (const pet of pets) {
+        migrarPet(pet);
+    }
+}
+
+// Migração: completa o que falta em pets salvos antes de cada novidade.
+// Cada bloco só age se o pet ainda não tiver aquela informação.
+function migrarPet(pet) {
+    // Versão sem id
+    if (pet.id === undefined) {
+        pet.id = gerarId();
+    }
+
+    // Versão sem espécie: sorteia uma das espécies existentes
+    if (pet.especie === undefined) {
+        const ids = Object.keys(especies);
+        pet.especie = ids[Math.floor(Math.random() * ids.length)];
+    }
+
+    const especie = especies[pet.especie];
+
+    if (pet.multiplicadores === undefined) {
+        pet.multiplicadores = sortearMultiplicadores(especie);
+    }
+
+    if (pet.habilidades === undefined) {
+        pet.habilidades = habilidadesDaEspecie(especie);
+    }
+
+    // Versão com sede e com a felicidade dentro de "emocoes"
+    if (pet.necessidades.felicidade === undefined) {
+        if (pet.emocoes !== undefined) {
+            pet.necessidades.felicidade = pet.emocoes.felicidade;
+        } else {
+            pet.necessidades.felicidade = 100;
+        }
+    }
+    delete pet.necessidades.sede;
+    delete pet.emocoes;
 }
 
 function segundosFora() {

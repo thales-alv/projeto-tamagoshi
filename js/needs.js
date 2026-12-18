@@ -1,17 +1,34 @@
 // Sistema de necessidades: como cada pet gasta e recupera as necessidades.
 
+// Abaixo deste valor, uma necessidade física é considerada crítica
+const NIVEL_CRITICO = 20;
+
+// A partir deste valor, uma necessidade física é considerada boa
+const NIVEL_BOM = 50;
+
 // Avança 1 segundo das necessidades de UM pet
 function atualizarNecessidades(pet) {
-    pet.necessidades.fome = Math.max(0, pet.necessidades.fome - 2);
-    pet.necessidades.sede = Math.max(0, pet.necessidades.sede - 3);
+    const n = pet.necessidades;
+
+    // Necessidades físicas: mudam com o tempo
+    n.fome = Math.max(0, n.fome - 2);
+    n.higiene = Math.max(0, n.higiene - 1);
 
     if (pet.estado === "dormindo") {
-        pet.necessidades.energia = Math.min(100, pet.necessidades.energia + 3);
+        n.energia = Math.min(100, n.energia + 3);
     } else {
-        pet.necessidades.energia = Math.max(0, pet.necessidades.energia - 1);
+        n.energia = Math.max(0, n.energia - 1);
     }
 
-    pet.necessidades.higiene = Math.max(0, pet.necessidades.higiene - 1);
+    // Felicidade: consequência das físicas, não cai sozinha
+    const algumaCritica = n.fome <= NIVEL_CRITICO || n.higiene <= NIVEL_CRITICO || n.energia <= NIVEL_CRITICO;
+    const todasBoas = n.fome >= NIVEL_BOM && n.higiene >= NIVEL_BOM && n.energia >= NIVEL_BOM;
+
+    if (algumaCritica) {
+        n.felicidade = Math.max(0, n.felicidade - 1);
+    } else if (todasBoas) {
+        n.felicidade = Math.min(100, n.felicidade + 1);
+    }
 }
 
 // Decide o que UM pet está fazendo, com base nas necessidades dele

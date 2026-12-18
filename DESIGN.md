@@ -28,15 +28,31 @@ para eles prosperarem: melhorar o mundo, escolher os itens e decidir quem acompa
 
 ## Sistemas
 
-### Coleção e pets ativos
+### Coleção, pets ativos e Box
 - O jogador pode ter muitos pets, mas só **até 3 ficam ativos**.
 - **Só os ativos simulam**: gastam necessidades, coletam e progridem, inclusive offline.
-- Os pets **guardados ficam pausados**: necessidades e atributos congelados até voltarem a ficar ativos.
+- Os pets inativos ficam no **Box**, **pausados**: necessidades e atributos congelados até voltarem a ficar ativos.
+- O Box começa com **1 aba de 30 slots**. No futuro, novas abas podem ser desbloqueadas para aumentar a capacidade.
+
+### Inventário
+- Estoque **compartilhado** por todos os pets.
+- Itens **consumíveis** ficam empilhados, com quantidade (ex.: "Maçã ×12").
+- Itens **equipáveis** ficam separados, um a um, porque cada um pode estar equipado num pet diferente.
 
 ### Necessidades e independência
+- Necessidades exibidas: **fome, higiene, energia e felicidade**. (A sede foi juntada à fome.)
+- Fome, higiene e energia são **físicas**: mudam com o tempo e com as atividades.
+- A **felicidade é consequência**: não cai sozinha. Cai quando alguma necessidade física fica crítica
+  e sobe quando todas estão bem. No futuro, ela afeta o desempenho (ex.: pet feliz coleta mais).
 - O pet **come sozinho** do estoque compartilhado e **nunca morre de fome**.
 - Se o estoque acabar, ele consegue se virar com o mínimo, mas sofre **penalidades**,
   como perder felicidade. Necessidades negligenciadas pesam, mas não são fatais.
+
+### Atributos
+- **Vida, ataque, defesa, magia, velocidade e sorte.**
+- Mudam raramente (nível, itens, modificadores), ao contrário das necessidades.
+- Ficam numa **aba separada** do painel, mas sempre visíveis ao jogador.
+- A **sorte** liga o lado ocioso ao de batalha: influencia itens raros na coleta e golpes críticos.
 
 ### Obtenção de pets
 - **Ovos** são recompensas de **missões e expedições**.
@@ -44,7 +60,14 @@ para eles prosperarem: melhorar o mundo, escolher os itens e decidir quem acompa
 - No futuro: **breeding**, com filhotes herdando características dos pais.
 
 ### Espécies e habilidades
-- Cada **espécie** define as **habilidades** que seus pets têm.
+- A espécie é decidida **na criação do pet** e **nunca pode ser alterada**.
+- No futuro, o **tipo do ovo** decide a espécie.
+- Cada espécie tem um **elemento**: começamos com **fogo, água e planta**. A tabela de vantagens entre elementos fica para depois.
+- Cada **espécie** define os **atributos base** e as **habilidades** que seus pets têm.
+- **Variação individual:** cada atributo do pet é o valor base da espécie vezes um **multiplicador sorteado
+  entre 0,90 e 1,10** (2 casas decimais) na criação. Pets da mesma espécie são parecidos, mas nunca idênticos.
+- Os multiplicadores ficam **escondidos** do jogador. No futuro, itens poderão revelá-los.
+- As espécies criadas até agora são **só para teste**. O design das espécies definitivas é do autor do jogo.
 - Habilidades podem ser **benéficas ou maléficas**.
 - Habilidades podem ser **ativadas e desativadas** por itens ou outros mecanismos.
 
@@ -95,7 +118,9 @@ Adicionar um item, um cômodo ou uma habilidade nova é **adicionar dados**, sem
 
 1. ✅ Necessidades, estados, ações, interface com barras
 2. ✅ Salvamento e progresso offline
-3. ⬜ Vários pets (array) e até 3 ativos
+3. ✅ Vários pets (array) e até 3 ativos
+3.1 ⬜ Espécies, elementos, atributos com variação, felicidade
+3.2 ⬜ Abas no painel (necessidades / atributos), Box com 30 slots, inventário
 4. ⬜ Aparência em pixel art (canvas), com cores por pet
 5. ⬜ Sistema de modificadores
 6. ⬜ Espécies, habilidades e personalidades
@@ -106,6 +131,7 @@ Adicionar um item, um cômodo ou uma habilidade nova é **adicionar dados**, sem
 11. ⬜ Breeding
 
 ## Em aberto
-- Quais atributos existem além das necessidades (coleta, sorte, ataque, defesa...)?
+- Tabela de vantagens entre elementos.
+- Quantas abas do Box podem existir e como são desbloqueadas.
 - Duração das missões e expedições; como os ovos são chocados.
 - Penalidades exatas quando o pet passa fome, sede ou sujeira por muito tempo.

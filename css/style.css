@@ -35,3 +35,38 @@
 .escondido {
     display: none;
 }
+
+/* Área dos pets ativos: os painéis ficam lado a lado */
+.area-ativos {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+/* Painel de um pet ativo */
+.painel-pet {
+    border: 3px solid #000;
+    background-color: #f4f4f4;
+    padding: 12px;
+    width: 220px;
+}
+
+.painel-pet h3 {
+    margin: 0 0 4px 0;
+}
+
+.painel-pet p {
+    margin: 8px 0 2px 0;
+}
+
+.painel-pet button {
+    margin-top: 10px;
+}
+
+/* Uma linha da coleção (pet guardado) */
+.item-colecao {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 6px;
+}
