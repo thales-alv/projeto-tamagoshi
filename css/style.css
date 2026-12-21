@@ -63,10 +63,76 @@
     margin-top: 10px;
 }
 
-/* Uma linha da coleção (pet guardado) */
-.item-colecao {
+/* ---------- Abas ---------- */
+
+/* Barra de abas (as principais e as de dentro do painel) */
+.abas {
     display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 6px;
+    gap: 4px;
+    margin-bottom: 12px;
 }
+
+.aba {
+    border: 2px solid #000;
+    background-color: #ddd;
+    padding: 4px 10px;
+    cursor: pointer;
+}
+
+/* A aba que está aberta fica destacada */
+.aba-selecionada {
+    background-color: #fff8dc;
+    font-weight: bold;
+}
+
+/* Abas de dentro do painel do pet: menores */
+.painel-pet .abas {
+    margin: 8px 0 0 0;
+}
+
+.painel-pet .aba {
+    padding: 2px 6px;
+    margin-top: 0;
+}
+
+/* Lista de atributos: nome à esquerda, valor à direita */
+.linha-atributo {
+    display: flex;
+    justify-content: space-between;
+    margin: 4px 0;
+}
+
+.habilidade-inativa {
+    color: #999;
+    text-decoration: line-through;
+}
+
+/* ---------- Box ---------- */
+
+/* Grade com 6 colunas: 30 slots = 5 linhas de 6 */
+.grade-box {
+    display: grid;
+    grid-template-columns: repeat(6, 110px);
+    gap: 6px;
+    margin-bottom: 12px;
+}
+
+.slot {
+    border: 2px solid #000;
+    background-color: #f4f4f4;
+    height: 80px;
+    padding: 4px;
+    font-size: 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.slot-vazio {
+    border-style: dashed;
+    background-color: transparent;
+    color: #999;
+    justify-content: center;
+    align-items: center;
+}
+

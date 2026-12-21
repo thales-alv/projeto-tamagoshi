@@ -119,8 +119,8 @@ Adicionar um item, um cômodo ou uma habilidade nova é **adicionar dados**, sem
 1. ✅ Necessidades, estados, ações, interface com barras
 2. ✅ Salvamento e progresso offline
 3. ✅ Vários pets (array) e até 3 ativos
-3.1 ⬜ Espécies, elementos, atributos com variação, felicidade
-3.2 ⬜ Abas no painel (necessidades / atributos), Box com 30 slots, inventário
+3.1 ✅ Espécies, elementos, atributos com variação, felicidade
+3.2 ✅ Abas no painel (necessidades / atributos), Box com 30 slots, inventário
 4. ⬜ Aparência em pixel art (canvas), com cores por pet
 5. ⬜ Sistema de modificadores
 6. ⬜ Espécies, habilidades e personalidades

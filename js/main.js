@@ -14,8 +14,9 @@ for (let i = 0; i < tempoOcioso; i++) {
     simularSegundo();
 }
 
-// Monta a tela pela primeira vez
+// Monta a tela pela primeira vez, com a aba Ativos aberta
 renderizarTudo();
+mostrarAba("ativos");
 
 // Só avisa se o jogo ficou fechado por pelo menos 10 segundos
 if (tempoOcioso >= 10) {
@@ -28,7 +29,13 @@ setInterval(() => {
     salvar();
 }, 1000);
 
-// Temporário: cria um pet novo na coleção, só para testar.
+// Abas principais
+for (const aba of NOMES_ABAS) {
+    const botao = document.getElementById("btn-aba-" + aba);
+    botao.addEventListener("click", () => mostrarAba(aba));
+}
+
+// Temporário: cria um pet novo no Box, só para testar.
 // Vai ser substituído pelos ovos das missões e expedições.
 const nomesTeste = ["Bolinha", "Brasa", "Nuvem", "Pipoca", "Tico", "Mel"];
 const botaoNovoPet = document.getElementById("btn-novo-pet");
@@ -39,8 +46,11 @@ botaoNovoPet.addEventListener("click", () => {
     const idsEspecies = Object.keys(especies);
     const especie = idsEspecies[Math.floor(Math.random() * idsEspecies.length)];
 
-    pets.push(criarPet(nome, especie));
-    renderizarTudo();
+    if (adicionarAoBox(criarPet(nome, especie))) {
+        renderizarTudo();
+    } else {
+        mostrarModal("O Box está cheio. Não há espaço para um pet novo.");
+    }
 });
 
 // Fechar o modal: pelo botão OK ou clicando no fundo escuro

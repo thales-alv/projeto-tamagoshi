@@ -3,8 +3,14 @@
 // Quantos pets podem ficar ativos (na tela) ao mesmo tempo
 const LIMITE_ATIVOS = 3;
 
-// A coleção: todos os pets do jogador, ativos e guardados
+// Quantos slots cada aba do Box tem
+const SLOTS_POR_ABA = 30;
+
+// A coleção: todos os pets do jogador, ativos e guardados no Box
 let pets = [];
+
+// Quantas abas do Box o jogador tem (no futuro, dá para desbloquear mais)
+let abasBox = 1;
 
 // Gera um identificador único, como "pet-1765912345678-4821".
 // Dois pets podem ter o mesmo nome, mas nunca o mesmo id.
@@ -92,6 +98,31 @@ function petsAtivos() {
     return pets.filter((pet) => pet.ativo);
 }
 
+// Devolve só os pets guardados no Box
+function petsNoBox() {
+    return pets.filter((pet) => !pet.ativo);
+}
+
+// Quantos pets cabem no Box, somando todas as abas
+function capacidadeBox() {
+    return abasBox * SLOTS_POR_ABA;
+}
+
+function boxCheio() {
+    return petsNoBox().length >= capacidadeBox();
+}
+
+// Coloca um pet novo na coleção, direto no Box.
+// Devolve true se conseguiu, false se o Box está cheio.
+function adicionarAoBox(pet) {
+    if (boxCheio()) {
+        return false;
+    }
+    pet.ativo = false;
+    pets.push(pet);
+    return true;
+}
+
 // Tenta ativar um pet. Devolve true se conseguiu, false se já há 3 ativos.
 function ativarPet(pet) {
     if (petsAtivos().length >= LIMITE_ATIVOS) {
@@ -101,7 +132,12 @@ function ativarPet(pet) {
     return true;
 }
 
-// Guarda um pet: ele sai da tela e para de simular
+// Guarda um pet no Box: ele sai da tela e para de simular.
+// Devolve true se conseguiu, false se o Box está cheio.
 function guardarPet(pet) {
+    if (boxCheio()) {
+        return false;
+    }
     pet.ativo = false;
+    return true;
 }

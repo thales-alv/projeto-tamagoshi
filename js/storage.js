@@ -1,7 +1,9 @@
-// Salvamento: guarda e recupera a coleção de pets no localStorage.
+// Salvamento: guarda e recupera os pets, o Box e o inventário no localStorage.
 
 function salvar() {
     localStorage.setItem("pets", JSON.stringify(pets));
+    localStorage.setItem("abasBox", abasBox);
+    localStorage.setItem("inventario", JSON.stringify(inventario));
     localStorage.setItem("ultimoSave", Date.now());
 }
 
@@ -23,6 +25,17 @@ function carregar() {
     // Atualiza pets salvos em versões antigas do jogo
     for (const pet of pets) {
         migrarPet(pet);
+    }
+
+    // Box e inventário: se ainda não existem no save, ficam os valores iniciais
+    const abasSalvas = localStorage.getItem("abasBox");
+    if (abasSalvas !== null) {
+        abasBox = Number(abasSalvas);
+    }
+
+    const inventarioSalvo = localStorage.getItem("inventario");
+    if (inventarioSalvo !== null) {
+        inventario = JSON.parse(inventarioSalvo);
     }
 }
 

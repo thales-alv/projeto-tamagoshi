@@ -17,22 +17,33 @@
 
     <h1>Meu Desktop Pet</h1>
 
-    <!-- Os painéis dos pets ativos são criados pelo JavaScript (ui.js) -->
-    <section>
-        <h2>Ativos</h2>
+    <!-- Abas principais: cada botão mostra uma das seções abaixo -->
+    <nav class="abas">
+        <button id="btn-aba-ativos" class="aba">Ativos</button>
+        <button id="btn-aba-box" class="aba">Box</button>
+        <button id="btn-aba-inventario" class="aba">Inventário</button>
+    </nav>
+
+    <!-- Os conteúdos das abas são criados pelo JavaScript (ui.js) -->
+    <section id="aba-ativos">
         <div id="area-ativos" class="area-ativos"></div>
     </section>
 
-    <!-- A lista dos pets guardados também é criada pelo JavaScript -->
-    <section>
-        <h2>Coleção</h2>
-        <div id="lista-colecao"></div>
+    <section id="aba-box" class="escondido">
+        <p id="txt-box-info"></p>
+        <div id="abas-box"></div>
+        <div id="grade-box" class="grade-box"></div>
         <!-- Temporário: só para testar, até existirem ovos e missões -->
         <button id="btn-novo-pet">+ Novo pet (teste)</button>
     </section>
 
+    <section id="aba-inventario" class="escondido">
+        <div id="area-inventario"></div>
+    </section>
+
     <script src="js/especies.js"></script>
     <script src="js/pet.js"></script>
+    <script src="js/inventario.js"></script>
     <script src="js/storage.js"></script>
     <script src="js/needs.js"></script>
     <script src="js/actions.js"></script>
