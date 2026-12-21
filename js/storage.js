@@ -36,6 +36,11 @@ function carregar() {
     const inventarioSalvo = localStorage.getItem("inventario");
     if (inventarioSalvo !== null) {
         inventario = JSON.parse(inventarioSalvo);
+
+        // Versão sem a aba de comidas
+        if (inventario.comidas === undefined) {
+            inventario.comidas = {};
+        }
     }
 }
 
@@ -59,8 +64,30 @@ function migrarPet(pet) {
         pet.multiplicadores = sortearMultiplicadores(especie);
     }
 
+    // Versão sem aparência
+    if (pet.variacaoCor === undefined) {
+        pet.variacaoCor = sortearVariacaoCor();
+    }
+
     if (pet.habilidades === undefined) {
         pet.habilidades = habilidadesDaEspecie(especie);
+    }
+
+    // Versão sem cesta de comida
+    if (pet.cesta === undefined) {
+        pet.cesta = [];
+    }
+    if (pet.progressoColeta === undefined) {
+        pet.progressoColeta = 0;
+    }
+
+    // Se uma comida saiu do catálogo, ela sai da cesta
+    pet.cesta = pet.cesta.filter((idComida) => comidas[idComida] !== undefined);
+
+    // Sem favorita, ou com um tipo que não existe mais: sorteia um tipo
+    if (tiposComida[pet.comidaFavorita] === undefined) {
+        pet.comidaFavorita = sortearTipoFavorito();
+        pet.favoritaRevelada = false;
     }
 
     // Versão com sede e com a felicidade dentro de "emocoes"
@@ -68,7 +95,7 @@ function migrarPet(pet) {
         if (pet.emocoes !== undefined) {
             pet.necessidades.felicidade = pet.emocoes.felicidade;
         } else {
-            pet.necessidades.felicidade = 100;
+            pet.necessidades.felicidade = FELICIDADE_BASE;
         }
     }
     delete pet.necessidades.sede;

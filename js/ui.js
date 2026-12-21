@@ -2,10 +2,12 @@
 // Regra: a tela pode chamar a lógica (ações, ativar, guardar),
 // mas a lógica nunca mexe na tela.
 
+const areaPrincipal = document.getElementById("area-principal");
 const areaAtivos = document.getElementById("area-ativos");
 const txtBoxInfo = document.getElementById("txt-box-info");
 const abasBoxEl = document.getElementById("abas-box");
 const gradeBox = document.getElementById("grade-box");
+const abasInventarioEl = document.getElementById("abas-inventario");
 const areaInventario = document.getElementById("area-inventario");
 const modal = document.getElementById("modal");
 const txtModal = document.getElementById("txt-modal");
@@ -24,10 +26,14 @@ const NOMES_ATRIBUTOS = {
 // Ex.: paineis["pet-123"].estado é o texto de estado do painel desse pet.
 let paineis = {};
 
+// Guarda os elementos de cada pet que está andando na área, pelo id do pet
+let petsNaArea = {};
+
 // Estado da interface (o que está aberto). Não é salvo: é só da tela.
-let abaPrincipal = "ativos";   // "ativos", "box" ou "inventario"
+let abaPrincipal = null;       // "pets", "box", "inventario" ou null (nenhuma aberta)
 let abaBoxAtual = 0;           // qual aba do Box está aberta (0 = a primeira)
-let abaDoPainel = {};          // id do pet -> "necessidades" ou "atributos"
+let abaInventarioAtual = "comidas";   // "consumiveis", "equipaveis" ou "comidas"
+let abaDoPainel = {};          // id do pet -> "necessidades", "cesta" ou "atributos"
 
 // ---------- Peças reutilizáveis ----------
 
@@ -50,6 +56,21 @@ function criarBotao(texto, aoClicar) {
     return botao;
 }
 
+// Cria um canvas vazio de 16x16, pronto para receber um desenho
+function criarCanvas(classe) {
+    const canvas = criarElemento("canvas", "sprite " + classe);
+    canvas.width = TAMANHO_SPRITE;
+    canvas.height = TAMANHO_SPRITE;
+    return canvas;
+}
+
+// Cria o canvas com o desenho de um pet. A classe define o tamanho na tela.
+function criarSprite(pet, classe) {
+    const canvas = criarCanvas(classe);
+    desenharPet(canvas, pet);
+    return canvas;
+}
+
 // Cria o rótulo, o número e a barra de UMA necessidade.
 // Coloca tudo dentro do recipiente e devolve as partes que mudam.
 function criarBarra(recipiente, rotulo) {
@@ -67,11 +88,11 @@ function criarBarra(recipiente, rotulo) {
     return { numero: numero, preenchimento: preenchimento };
 }
 
-// ---------- Abas principais ----------
+// ---------- Telas ao lado da área ----------
 
-const NOMES_ABAS = ["ativos", "box", "inventario"];
+const NOMES_ABAS = ["pets", "box", "inventario"];
 
-// Mostra uma aba principal e esconde as outras
+// Abre uma tela e fecha as outras. Com null, fecha todas.
 function mostrarAba(nome) {
     abaPrincipal = nome;
 
@@ -89,6 +110,54 @@ function mostrarAba(nome) {
     }
 }
 
+// Clique em um botão do menu: abre a tela ou, se ela já está aberta, fecha
+function alternarAba(nome) {
+    if (abaPrincipal === nome) {
+        mostrarAba(null);
+    } else {
+        mostrarAba(nome);
+    }
+}
+
+// ---------- Área principal ----------
+
+// Coloca na área um desenho para cada pet ativo
+function renderizarArea() {
+    areaPrincipal.innerHTML = "";
+    petsNaArea = {};
+
+    for (const pet of petsAtivos()) {
+        const elemento = criarElemento("div", "pet-na-area");
+        const sprite = criarSprite(pet, "sprite-area");
+        const sono = criarElemento("span", "sono escondido", "Zzz");
+        elemento.title = pet.nome;   // o nome aparece ao parar o mouse em cima
+        elemento.appendChild(sono);
+        elemento.appendChild(sprite);
+        areaPrincipal.appendChild(elemento);
+
+        petsNaArea[pet.id] = { elemento: elemento, sprite: sprite, sono: sono };
+    }
+    atualizarArea();
+}
+
+// Coloca cada pet na sua posição atual (a cada quadro)
+function atualizarArea() {
+    for (const pet of petsAtivos()) {
+        const partes = petsNaArea[pet.id];
+        const posicao = posicaoDoPet(pet);
+
+        partes.elemento.style.left = Math.round(posicao.x) + "px";
+        partes.elemento.style.top = Math.round(posicao.y) + "px";
+
+        // Quem está mais embaixo está mais perto: aparece na frente
+        partes.elemento.style.zIndex = Math.round(posicao.y);
+
+        partes.sprite.classList.toggle("virado", posicao.viradoEsquerda);
+        partes.elemento.classList.toggle("andando", posicao.andando);
+        partes.sono.classList.toggle("escondido", pet.estado !== "dormindo");
+    }
+}
+
 // ---------- Painel de um pet ativo ----------
 
 // Cria o painel completo de um pet ativo
@@ -96,45 +165,56 @@ function criarPainel(pet) {
     const especie = especies[pet.especie];
     const painel = criarElemento("div", "painel-pet");
 
+    painel.appendChild(criarSprite(pet, "sprite-painel"));
     painel.appendChild(criarElemento("h3", undefined, pet.nome));
     painel.appendChild(criarElemento("p", undefined, especie.nome + " · " + elementos[especie.elemento].nome));
 
-    // Abas do painel: dois botões e dois conteúdos
+    // Abas do painel: três botões e três conteúdos
     const barraAbas = criarElemento("div", "abas");
     const conteudoNecessidades = criarElemento("div");
+    const conteudoCesta = criarElemento("div");
     const conteudoAtributos = criarElemento("div");
 
     const botaoNecessidades = criarBotao("Necessidades", () => selecionarAbaPainel(pet, "necessidades"));
+    const botaoCesta = criarBotao("Cesta", () => selecionarAbaPainel(pet, "cesta"));
     const botaoAtributos = criarBotao("Atributos", () => selecionarAbaPainel(pet, "atributos"));
     botaoNecessidades.className = "aba";
+    botaoCesta.className = "aba";
     botaoAtributos.className = "aba";
     barraAbas.appendChild(botaoNecessidades);
+    barraAbas.appendChild(botaoCesta);
     barraAbas.appendChild(botaoAtributos);
 
     painel.appendChild(barraAbas);
     painel.appendChild(conteudoNecessidades);
+    painel.appendChild(conteudoCesta);
     painel.appendChild(conteudoAtributos);
 
-    // Conteúdo da aba Necessidades: estado, barras e ações
+    // Conteúdo da aba Necessidades: estado, resumo da cesta, próximo achado, barras e ações
     const estado = criarElemento("p");
     conteudoNecessidades.appendChild(estado);
+    conteudoNecessidades.appendChild(criarElemento("p", undefined, textoCesta(pet)));
+    const achado = criarElemento("p");
+    conteudoNecessidades.appendChild(achado);
 
     paineis[pet.id] = {
         estado: estado,
+        achado: achado,
         fome: criarBarra(conteudoNecessidades, "Fome"),
         higiene: criarBarra(conteudoNecessidades, "Higiene"),
         energia: criarBarra(conteudoNecessidades, "Energia"),
         felicidade: criarBarra(conteudoNecessidades, "Felicidade"),
         abas: {
             necessidades: { botao: botaoNecessidades, conteudo: conteudoNecessidades },
+            cesta: { botao: botaoCesta, conteudo: conteudoCesta },
             atributos: { botao: botaoAtributos, conteudo: conteudoAtributos }
         }
     };
 
-    conteudoNecessidades.appendChild(criarBotao("Alimentar", () => { alimentar(pet); atualizarTela(); }));
     conteudoNecessidades.appendChild(criarBotao("Banho", () => { banho(pet); atualizarTela(); }));
 
-    // Conteúdo da aba Atributos
+    // Conteúdo das outras abas
+    preencherCesta(conteudoCesta, pet);
     preencherAtributos(conteudoAtributos, pet);
 
     // Fora das abas: guardar no Box
@@ -150,6 +230,61 @@ function criarPainel(pet) {
 
     // Abre a aba que estava aberta antes (ou Necessidades, na primeira vez)
     selecionarAbaPainel(pet, abaDoPainel[pet.id] || "necessidades");
+}
+
+function textoCesta(pet) {
+    return "Cesta: " + pet.cesta.length + " / " + LIMITE_CESTA;
+}
+
+// Coloca a cesta de um pet dentro do recipiente:
+// os 6 espaços e, embaixo, as comidas do inventário que podem ir para ela
+function preencherCesta(recipiente, pet) {
+    recipiente.appendChild(criarElemento("p", undefined, textoCesta(pet)));
+
+    let favorita = "???";
+    if (pet.favoritaRevelada) {
+        favorita = tiposComida[pet.comidaFavorita].nome;
+    }
+    recipiente.appendChild(criarElemento("p", undefined, "Comida favorita: " + favorita));
+
+    // Os espaços da cesta: clicar em uma comida devolve ela ao inventário
+    const grade = criarElemento("div", "grade-cesta");
+    for (let i = 0; i < LIMITE_CESTA; i++) {
+        if (i < pet.cesta.length) {
+            const botao = criarBotao(nomeDoItem(pet.cesta[i]), () => {
+                tirarDaCesta(pet, i);
+                renderizarTudo();
+            });
+            botao.className = "espaco-cesta";
+            botao.title = "Clique para devolver ao inventário";
+            grade.appendChild(botao);
+        } else {
+            grade.appendChild(criarElemento("div", "espaco-cesta espaco-vazio", "vazio"));
+        }
+    }
+    recipiente.appendChild(grade);
+
+    // As comidas do inventário: clicar coloca uma na cesta
+    recipiente.appendChild(criarElemento("p", undefined, "Colocar na cesta:"));
+    let temComida = false;
+
+    for (const idComida in comidas) {
+        const quantidade = inventario.comidas[idComida];
+        if (quantidade !== undefined) {
+            temComida = true;
+            recipiente.appendChild(criarBotao(nomeDoItem(idComida) + " ×" + quantidade, () => {
+                if (colocarNaCesta(pet, idComida)) {
+                    renderizarTudo();
+                } else {
+                    mostrarModal("A cesta de " + pet.nome + " está cheia.");
+                }
+            }));
+        }
+    }
+
+    if (!temComida) {
+        recipiente.appendChild(criarElemento("p", undefined, "Nenhuma comida no inventário."));
+    }
 }
 
 // Coloca os atributos e as habilidades de um pet dentro do recipiente
@@ -177,7 +312,7 @@ function preencherAtributos(recipiente, pet) {
     }
 }
 
-// Mostra uma aba do painel de um pet e esconde a outra
+// Mostra uma aba do painel de um pet e esconde as outras
 function selecionarAbaPainel(pet, nome) {
     abaDoPainel[pet.id] = nome;
     const abas = paineis[pet.id].abas;
@@ -235,9 +370,10 @@ function renderizarBox() {
     }
 }
 
-// Cria o slot de um pet guardado: nome, espécie e botão Ativar
+// Cria o slot de um pet guardado: desenho, nome, espécie e botão Ativar
 function criarSlot(pet) {
     const slot = criarElemento("div", "slot");
+    slot.appendChild(criarSprite(pet, "sprite-slot"));
     slot.appendChild(criarElemento("strong", undefined, pet.nome));
     slot.appendChild(criarElemento("span", undefined, especies[pet.especie].nome));
 
@@ -254,30 +390,103 @@ function criarSlot(pet) {
 
 // ---------- Inventário ----------
 
+// Tamanho mínimo da grade do inventário (as colunas também estão no style.css)
+const COLUNAS_INVENTARIO = 10;
+const LINHAS_INVENTARIO = 4;
+
+const ABAS_INVENTARIO = {
+    consumiveis: "Consumíveis",
+    equipaveis: "Equipáveis",
+    comidas: "Comida"
+};
+
+// Desenha os botões das abas do inventário e o conteúdo da aba aberta
 function renderizarInventario() {
+    abasInventarioEl.innerHTML = "";
+    for (const aba in ABAS_INVENTARIO) {
+        const botao = criarBotao(ABAS_INVENTARIO[aba], () => {
+            abaInventarioAtual = aba;
+            renderizarInventario();
+        });
+        botao.className = "aba";
+        if (aba === abaInventarioAtual) {
+            botao.classList.add("aba-selecionada");
+        }
+        abasInventarioEl.appendChild(botao);
+    }
+
+    // Os quadrados: primeiro os itens, depois os vazios até completar a grade
     areaInventario.innerHTML = "";
+    const conteudo = conteudoDaAba(abaInventarioAtual);
+    const total = quadradosDoInventario(conteudo.length);
 
-    if (inventarioVazio()) {
-        areaInventario.appendChild(criarElemento("p", undefined, "O inventário está vazio. Os itens ainda vão ser criados."));
-        return;
+    for (let i = 0; i < total; i++) {
+        if (i < conteudo.length) {
+            areaInventario.appendChild(criarQuadradoItem(conteudo[i].id, conteudo[i].quantidade));
+        } else {
+            areaInventario.appendChild(criarElemento("div", "quadrado quadrado-vazio"));
+        }
+    }
+}
+
+// Devolve o que há em uma aba, sempre no mesmo formato: [{ id, quantidade }]
+function conteudoDaAba(aba) {
+    const conteudo = [];
+
+    if (aba === "equipaveis") {
+        for (const equipavel of inventario.equipaveis) {
+            conteudo.push({ id: equipavel.item, quantidade: 1 });
+        }
+        return conteudo;
     }
 
-    areaInventario.appendChild(criarElemento("h3", undefined, "Consumíveis"));
-    for (const idItem in inventario.consumiveis) {
-        const quantidade = inventario.consumiveis[idItem];
-        areaInventario.appendChild(criarElemento("p", undefined, nomeDoItem(idItem) + " ×" + quantidade));
+    // Consumíveis e comidas são pilhas: id -> quantidade
+    for (const id in inventario[aba]) {
+        conteudo.push({ id: id, quantidade: inventario[aba][id] });
+    }
+    return conteudo;
+}
+
+// Quantos quadrados desenhar: pelo menos 4 linhas de 10.
+// O inventário não tem limite: se passar disso, a grade ganha mais linhas.
+function quadradosDoInventario(quantosItens) {
+    const linhas = Math.max(LINHAS_INVENTARIO, Math.ceil(quantosItens / COLUNAS_INVENTARIO));
+    return linhas * COLUNAS_INVENTARIO;
+}
+
+// Cria o quadrado de um item: ícone, quantidade e os detalhes ao parar o mouse
+function criarQuadradoItem(idItem, quantidade) {
+    const quadrado = criarElemento("div", "quadrado");
+    quadrado.title = descricaoDoItem(idItem);
+
+    if (icones[idItem] !== undefined) {
+        const canvas = criarCanvas("sprite-item");
+        desenharSprite(canvas, icones[idItem]);
+        quadrado.appendChild(canvas);
+    } else {
+        // Item que ainda não tem ícone: mostra o nome
+        quadrado.appendChild(criarElemento("span", undefined, nomeDoItem(idItem)));
     }
 
-    areaInventario.appendChild(criarElemento("h3", undefined, "Equipáveis"));
-    for (const equipavel of inventario.equipaveis) {
-        areaInventario.appendChild(criarElemento("p", undefined, nomeDoItem(equipavel.item)));
+    if (quantidade > 1) {
+        quadrado.appendChild(criarElemento("span", "quantidade", quantidade));
     }
+    return quadrado;
+}
+
+// Texto com os detalhes de um item. Ex.: "Maçã · Fruta · +40 de fome"
+function descricaoDoItem(idItem) {
+    const comida = comidas[idItem];
+    if (comida !== undefined) {
+        return comida.nome + " · " + tiposComida[comida.tipo].nome + " · +" + comida.fome + " de fome";
+    }
+    return nomeDoItem(idItem);
 }
 
 // ---------- Desenhar e atualizar ----------
 
-// Apaga e recria os painéis, o Box e o inventário.
-// Usado quando algo muda de lugar: ativar, guardar, novo pet.
+// Apaga e recria a área, os painéis, o Box e o inventário.
+// Usado quando algo muda de lugar: ativar, guardar, novo pet, comida.
 function renderizarTudo() {
     areaAtivos.innerHTML = "";
     paineis = {};
@@ -290,6 +499,7 @@ function renderizarTudo() {
         areaAtivos.textContent = "Nenhum pet ativo. Ative um pelo Box.";
     }
 
+    renderizarArea();
     renderizarBox();
     renderizarInventario();
     atualizarTela();
@@ -301,6 +511,7 @@ function atualizarTela() {
         const painel = paineis[pet.id];
 
         painel.estado.textContent = "Estado: " + pet.estado;
+        painel.achado.textContent = "Próximo achado: ~" + Math.ceil(tempoParaAchar(pet) / 60) + " min";
         atualizarBarra(painel.fome, pet.necessidades.fome);
         atualizarBarra(painel.higiene, pet.necessidades.higiene);
         atualizarBarra(painel.energia, pet.necessidades.energia);
@@ -310,7 +521,8 @@ function atualizarTela() {
 
 // Atualiza o número, a largura e a cor de uma barra
 function atualizarBarra(barra, valor) {
-    barra.numero.textContent = valor;
+    // O valor tem casas decimais: na tela, aparece arredondado
+    barra.numero.textContent = Math.round(valor);
     barra.preenchimento.style.width = valor + "%";
 
     if (valor <= 30) {

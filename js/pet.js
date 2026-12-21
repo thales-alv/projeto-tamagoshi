@@ -6,6 +6,13 @@ const LIMITE_ATIVOS = 3;
 // Quantos slots cada aba do Box tem
 const SLOTS_POR_ABA = 30;
 
+// Quantas comidas cabem na cesta de cada pet
+const LIMITE_CESTA = 6;
+
+// Quanto a cor de um pet pode se afastar da cor da espécie, para mais ou para menos
+const VARIACAO_MATIZ = 15;
+const VARIACAO_LUZ = 6;
+
 // A coleção: todos os pets do jogador, ativos e guardados no Box
 let pets = [];
 
@@ -32,6 +39,20 @@ function sortearMultiplicadores(especie) {
         multiplicadores[atributo] = sortearMultiplicador();
     }
     return multiplicadores;
+}
+
+// Sorteia um número inteiro entre -limite e +limite.
+// Ex.: com limite 15, pode sair -15, -3, 0, 8, 15...
+function sortearDesvio(limite) {
+    return Math.floor(Math.random() * (limite * 2 + 1)) - limite;
+}
+
+// Sorteia a variação de cor do pet. Ex.: { matiz: -8, luz: 3 }
+function sortearVariacaoCor() {
+    return {
+        matiz: sortearDesvio(VARIACAO_MATIZ),
+        luz: sortearDesvio(VARIACAO_LUZ)
+    };
 }
 
 // Monta a lista de habilidades do pet a partir da espécie, todas ativas.
@@ -65,11 +86,24 @@ function criarPet(nome, idEspecie) {
             fome: 100,
             higiene: 100,
             energia: 100,
-            felicidade: 100
+            felicidade: FELICIDADE_BASE
         },
+
+        // As comidas que o jogador separou para este pet. Ex.: ["maca", "bife"]
+        cesta: [],
+
+        // O tipo favorito é sorteado e fica escondido até o pet comer algo desse tipo
+        comidaFavorita: sortearTipoFavorito(),
+        favoritaRevelada: false,
+
+        // Quanto já andou até o próximo achado (ver coleta.js)
+        progressoColeta: 0,
 
         // Escondidos do jogador: a variação individual de cada atributo
         multiplicadores: sortearMultiplicadores(especie),
+
+        // A diferença de cor deste pet em relação à cor da espécie
+        variacaoCor: sortearVariacaoCor(),
 
         habilidades: habilidadesDaEspecie(especie),
 

@@ -17,36 +17,54 @@
 
     <h1>Meu Desktop Pet</h1>
 
-    <!-- Abas principais: cada botão mostra uma das seções abaixo -->
-    <nav class="abas">
-        <button id="btn-aba-ativos" class="aba">Ativos</button>
-        <button id="btn-aba-box" class="aba">Box</button>
-        <button id="btn-aba-inventario" class="aba">Inventário</button>
-    </nav>
+    <!-- O jogo tem três partes lado a lado: a área, os botões e a tela aberta -->
+    <main class="jogo">
 
-    <!-- Os conteúdos das abas são criados pelo JavaScript (ui.js) -->
-    <section id="aba-ativos">
-        <div id="area-ativos" class="area-ativos"></div>
-    </section>
+        <!-- Onde os pets andam. Eles são colocados pelo JavaScript (ui.js) -->
+        <div id="area-principal" class="area-principal"></div>
 
-    <section id="aba-box" class="escondido">
-        <p id="txt-box-info"></p>
-        <div id="abas-box"></div>
-        <div id="grade-box" class="grade-box"></div>
-        <!-- Temporário: só para testar, até existirem ovos e missões -->
-        <button id="btn-novo-pet">+ Novo pet (teste)</button>
-    </section>
+        <!-- Cada botão abre uma das telas ao lado. Clicar de novo fecha. -->
+        <nav class="menu">
+            <button id="btn-aba-pets" class="aba">Pets</button>
+            <button id="btn-aba-box" class="aba">Box</button>
+            <button id="btn-aba-inventario" class="aba">Inventário</button>
+        </nav>
 
-    <section id="aba-inventario" class="escondido">
-        <div id="area-inventario"></div>
-    </section>
+        <div class="telas">
+            <section id="aba-pets" class="escondido">
+                <div id="area-ativos" class="area-ativos"></div>
+            </section>
+
+            <section id="aba-box" class="escondido">
+                <p id="txt-box-info"></p>
+                <div id="abas-box"></div>
+                <div id="grade-box" class="grade-box"></div>
+                <!-- Temporário: só para testar, até existirem ovos e missões -->
+                <button id="btn-novo-pet">+ Novo pet (teste)</button>
+            </section>
+
+            <section id="aba-inventario" class="escondido">
+                <div id="abas-inventario" class="abas"></div>
+                <div id="area-inventario" class="grade-inventario"></div>
+                <!-- Temporário: só para testar sem esperar os pets encontrarem -->
+                <button id="btn-nova-comida">+ Comida (teste)</button>
+            </section>
+        </div>
+
+    </main>
 
     <script src="js/especies.js"></script>
+    <script src="js/sprites.js"></script>
+    <script src="js/icones.js"></script>
+    <script src="js/comidas.js"></script>
     <script src="js/pet.js"></script>
     <script src="js/inventario.js"></script>
+    <script src="js/modificadores.js"></script>
     <script src="js/storage.js"></script>
     <script src="js/needs.js"></script>
+    <script src="js/coleta.js"></script>
     <script src="js/actions.js"></script>
+    <script src="js/movimento.js"></script>
     <script src="js/ui.js"></script>
     <script src="js/main.js"></script>
 

@@ -28,25 +28,46 @@ para eles prosperarem: melhorar o mundo, escolher os itens e decidir quem acompa
 
 ## Sistemas
 
+### Tela principal
+- A tela principal é a **área onde os pets ativos ficam**, andando de forma aleatória.
+- Ao lado ficam os botões **Pets** (estatísticas dos ativos), **Box** e **Inventário**: cada um abre a sua tela ao lado.
+- O cenário atual é **provisório**. Depois: área melhor, mais movimentos e interações entre os pets.
+
 ### Coleção, pets ativos e Box
 - O jogador pode ter muitos pets, mas só **até 3 ficam ativos**.
-- **Só os ativos simulam**: gastam necessidades, coletam e progridem, inclusive offline.
+- **Só os ativos simulam**: gastam necessidades e coletam. Com o jogo fechado, as necessidades passam e eles comem
+  da cesta, mas **não coletam** (ver "Em aberto").
 - Os pets inativos ficam no **Box**, **pausados**: necessidades e atributos congelados até voltarem a ficar ativos.
 - O Box começa com **1 aba de 30 slots**. No futuro, novas abas podem ser desbloqueadas para aumentar a capacidade.
 
 ### Inventário
 - Estoque **compartilhado** por todos os pets.
-- Itens **consumíveis** ficam empilhados, com quantidade (ex.: "Maçã ×12").
+- Três abas: **consumíveis, equipáveis e comida**, em quadrados com o **ícone** e a quantidade de cada item.
+  Os ícones atuais são **provisórios**. O inventário não tem limite.
+- Itens **consumíveis** e **comidas** ficam empilhados, com quantidade (ex.: "Maçã ×12").
 - Itens **equipáveis** ficam separados, um a um, porque cada um pode estar equipado num pet diferente.
 
 ### Necessidades e independência
 - Necessidades exibidas: **fome, higiene, energia e felicidade**. (A sede foi juntada à fome.)
 - Fome, higiene e energia são **físicas**: mudam com o tempo e com as atividades.
-- A **felicidade é consequência**: não cai sozinha. Cai quando alguma necessidade física fica crítica
-  e sobe quando todas estão bem. No futuro, ela afeta o desempenho (ex.: pet feliz coleta mais).
-- O pet **come sozinho** do estoque compartilhado e **nunca morre de fome**.
-- Se o estoque acabar, ele consegue se virar com o mínimo, mas sofre **penalidades**,
-  como perder felicidade. Necessidades negligenciadas pesam, mas não são fatais.
+- A **felicidade** começa em **50** (a base) e **não muda com o tempo**: só quando algo acontece.
+  Hoje, comer uma comida favorita faz subir e uma necessidade crítica (20 ou menos) faz cair **2 por hora**.
+- Ritmo atual: fome vai de 100 a 0 em 6 h, energia em 16 h e higiene em 24 h.
+  Modificadores podem acelerar ou frear a perda de higiene e de energia.
+- O pet **nunca morre de fome**, mas sofre **penalidades**, como perder felicidade.
+
+### Comida e cestas
+- O pet **não acessa o inventário**. Cada pet tem uma **cesta própria de 6 espaços**, que o jogador enche.
+- Com fome (30 ou menos), ele come sozinho da cesta, **começando pelas favoritas**.
+- Cada pet nasce com um **tipo favorito sorteado**, escondido até ele comer algo desse tipo.
+  Comida favorita dá **+1** de felicidade; as outras não dão nada.
+- Tipos atuais: carne, fruta e doce. Cada comida define a sua fome, felicidade e chance de ser encontrada.
+
+### Coleta
+- Cada pet ativo encontra algo a cada **30 minutos**, com o jogo aberto.
+- A felicidade muda esse tempo: 100 = metade (15 min), 75 = 50% mais rápido (20 min), 50 = normal,
+  25 = demora 50% a mais (45 min), 0 = o dobro (60 min). Os valores entre eles são proporcionais.
+- A velocidade muda **em tempo real** com os modificadores (felicidade, habilidades, equipáveis e, no futuro, outros).
 
 ### Atributos
 - **Vida, ataque, defesa, magia, velocidade e sorte.**
@@ -67,6 +88,8 @@ para eles prosperarem: melhorar o mundo, escolher os itens e decidir quem acompa
 - **Variação individual:** cada atributo do pet é o valor base da espécie vezes um **multiplicador sorteado
   entre 0,90 e 1,10** (2 casas decimais) na criação. Pets da mesma espécie são parecidos, mas nunca idênticos.
 - Os multiplicadores ficam **escondidos** do jogador. No futuro, itens poderão revelá-los.
+- **Aparência:** cada espécie tem um desenho de 16×16 pixels. Cada pet nasce com uma pequena variação de cor
+  (matiz ±15, luz ±6), que é fixa e fica salva. Os desenhos atuais são **provisórios**.
 - As espécies criadas até agora são **só para teste**. O design das espécies definitivas é do autor do jogo.
 - Habilidades podem ser **benéficas ou maléficas**.
 - Habilidades podem ser **ativadas e desativadas** por itens ou outros mecanismos.
@@ -121,8 +144,10 @@ Adicionar um item, um cômodo ou uma habilidade nova é **adicionar dados**, sem
 3. ✅ Vários pets (array) e até 3 ativos
 3.1 ✅ Espécies, elementos, atributos com variação, felicidade
 3.2 ✅ Abas no painel (necessidades / atributos), Box com 30 slots, inventário
-4. ⬜ Aparência em pixel art (canvas), com cores por pet
-5. ⬜ Sistema de modificadores
+4. ✅ Aparência em pixel art (canvas), com cores por pet
+4.1 ✅ Comida, cestas, coleta e abas do inventário
+4.2 ✅ Tela principal com os pets andando e telas ao lado
+5. ⬜ Sistema de modificadores (a base existe e já age na coleta)
 6. ⬜ Espécies, habilidades e personalidades
 7. ⬜ Inventário, coleta e itens
 8. ⬜ Mundo e ambientes
@@ -131,7 +156,8 @@ Adicionar um item, um cômodo ou uma habilidade nova é **adicionar dados**, sem
 11. ⬜ Breeding
 
 ## Em aberto
+- Coleta com o jogo fechado: talvez permitir, com um limitador, sem tirar a vantagem de quem joga mais.
 - Tabela de vantagens entre elementos.
 - Quantas abas do Box podem existir e como são desbloqueadas.
 - Duração das missões e expedições; como os ovos são chocados.
-- Penalidades exatas quando o pet passa fome, sede ou sujeira por muito tempo.
+- Penalidades exatas quando o pet passa fome ou sujeira por muito tempo.

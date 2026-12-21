@@ -1,6 +1,7 @@
 
 .barra {
-    width: 200px;
+    width: 100%;
+    box-sizing: border-box;
     height: 16px;
     background-color: #333;
     border: 2px solid #000;
@@ -32,11 +33,75 @@
     text-align: center;
 }
 
-.escondido {
-    display: none;
+/* ---------- Tela principal ---------- */
+
+/* A área, os botões e a tela aberta ficam lado a lado */
+.jogo {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
 }
 
-/* Área dos pets ativos: os painéis ficam lado a lado */
+/* Onde os pets andam. Cenário provisório: céu em cima, grama embaixo.
+   O tamanho e o horizonte são definidos em movimento.js. */
+.area-principal {
+    position: relative;
+    flex-shrink: 0;
+    overflow: hidden;
+    border: 3px solid #000;
+    background: linear-gradient(#9fd8f0 var(--horizonte), #7cb85c var(--horizonte));
+}
+
+.pet-na-area {
+    position: absolute;
+}
+
+/* 16 x 4 = 64 */
+.sprite-area {
+    width: 64px;
+    height: 64px;
+}
+
+/* Os desenhos olham para a direita: ao andar para a esquerda, espelha */
+.virado {
+    transform: scaleX(-1);
+}
+
+/* Pulinho enquanto anda: só dois quadros, no estilo pixel art */
+.andando {
+    animation: pulinho 0.4s steps(1) infinite;
+}
+
+@keyframes pulinho {
+    0% { transform: translateY(0); }
+    50% { transform: translateY(-4px); }
+}
+
+.sono {
+    position: absolute;
+    top: -20px;
+    right: 0;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+/* Botões que abrem as telas, um embaixo do outro */
+.menu {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+/* Espaço da tela aberta: ocupa o que sobrar e rola sozinho se for grande */
+.telas {
+    flex: 1;
+    min-width: 0;
+    max-height: calc(100vh - 100px);
+    overflow-y: auto;
+}
+
+/* Tela Pets: os painéis ficam lado a lado */
 .area-ativos {
     display: flex;
     gap: 16px;
@@ -48,7 +113,7 @@
     border: 3px solid #000;
     background-color: #f4f4f4;
     padding: 12px;
-    width: 220px;
+    width: 250px;
 }
 
 .painel-pet h3 {
@@ -61,6 +126,28 @@
 
 .painel-pet button {
     margin-top: 10px;
+}
+
+/* ---------- Desenho do pet ---------- */
+
+/* O canvas tem só 16x16 pixels: o CSS amplia sem borrar */
+.sprite {
+    display: block;
+    image-rendering: pixelated;
+}
+
+/* 16 x 6 = 96: cada pixel do desenho vira um quadrado de 6x6 */
+.sprite-painel {
+    width: 96px;
+    height: 96px;
+    margin: 0 auto 8px auto;
+}
+
+/* 16 x 3 = 48 */
+.sprite-slot {
+    width: 48px;
+    height: 48px;
+    margin: 0 auto;
 }
 
 /* ---------- Abas ---------- */
@@ -107,9 +194,38 @@
     text-decoration: line-through;
 }
 
+/* ---------- Cesta de comida ---------- */
+
+/* 3 colunas de mesma largura: 6 espaços = 2 linhas */
+.grade-cesta {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+}
+
+.painel-pet .espaco-cesta {
+    border: 2px solid #000;
+    background-color: #fff8dc;
+    height: 40px;
+    box-sizing: border-box;
+    margin: 0;
+    font-size: 12px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+}
+
+.painel-pet .espaco-vazio {
+    border-style: dashed;
+    background-color: transparent;
+    color: #999;
+    cursor: default;
+}
+
 /* ---------- Box ---------- */
 
-/* Grade com 6 colunas: 30 slots = 5 linhas de 6 */
+/* Grade sempre com 6 colunas: 30 slots = 5 linhas de 6 */
 .grade-box {
     display: grid;
     grid-template-columns: repeat(6, 110px);
@@ -120,7 +236,7 @@
 .slot {
     border: 2px solid #000;
     background-color: #f4f4f4;
-    height: 80px;
+    height: 125px;
     padding: 4px;
     font-size: 12px;
     display: flex;
@@ -136,3 +252,69 @@
     align-items: center;
 }
 
+/* ---------- Inventário ---------- */
+
+/* Quadrados de 60x60: cerca de 1/4 da área de um slot do Box */
+.grade-inventario {
+    display: grid;
+    grid-template-columns: repeat(10, 60px);
+    gap: 6px;
+    margin-bottom: 12px;
+}
+
+.quadrado {
+    position: relative;
+    box-sizing: border-box;
+    height: 60px;
+    border: 2px solid #000;
+    background-color: #f4f4f4;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 11px;
+    overflow: hidden;
+}
+
+.quadrado-vazio {
+    border-style: dashed;
+    border-color: #999;
+    background-color: transparent;
+}
+
+/* 16 x 3 = 48 */
+.sprite-item {
+    width: 48px;
+    height: 48px;
+}
+
+/* Quantidade, no canto de baixo do quadrado */
+.quantidade {
+    position: absolute;
+    right: 1px;
+    bottom: 0;
+    padding: 0 3px;
+    background-color: #fff8dc;
+    font-weight: bold;
+}
+
+/* ---------- Janelas estreitas ---------- */
+
+/* Sem espaço para a área e as 6 colunas do Box lado a lado:
+   a tela aberta vai para baixo da área */
+@media (max-width: 1330px) {
+    .jogo {
+        flex-wrap: wrap;
+    }
+
+    .telas {
+        flex-basis: 100%;
+        max-height: none;
+    }
+}
+
+/* ---------- Esconder ---------- */
+
+/* Fica no fim do arquivo para valer mais que os outros "display" */
+.escondido {
+    display: none;
+}
