@@ -1,8 +1,10 @@
 // Modificadores: tudo que aumenta ou diminui um número do pet passa por aqui.
 // Formato: { atributo: "coleta", valor: 0.2, origem: "Mochila" }
-// O valor é uma porcentagem: 0.2 = +20%, -0.5 = -50%.
 //
-// Atributos que já podem ser modificados:
+// Atributos de batalha (vida, ataque, defesa, magia, velocidade, sorte):
+// o valor são PONTOS. Ex.: 5 = +5 de sorte.
+//
+// Os outros usam PORCENTAGEM: 0.2 = +20%, -0.5 = -50%.
 //   "coleta": velocidade para encontrar itens
 //   "perdaHigiene": velocidade com que a higiene cai (-0.5 = cai na metade da velocidade)
 //   "perdaEnergia": velocidade com que a energia cai
@@ -28,10 +30,8 @@ function modificadoresDoPet(pet) {
     }
 
     // Itens equipados neste pet
-    for (const equipavel of inventario.equipaveis) {
-        if (equipavel.equipadoEm === pet.id) {
-            juntarModificadores(lista, itens[equipavel.item]);
-        }
+    for (const equipavel of itensEquipados(pet)) {
+        juntarModificadores(lista, itens[equipavel.item]);
     }
 
     return lista;

@@ -1,9 +1,10 @@
-// Salvamento: guarda e recupera os pets, o Box e o inventário no localStorage.
+// Salvamento: guarda e recupera os pets, o Box, o inventário e o registro no localStorage.
 
 function salvar() {
     localStorage.setItem("pets", JSON.stringify(pets));
     localStorage.setItem("abasBox", abasBox);
     localStorage.setItem("inventario", JSON.stringify(inventario));
+    localStorage.setItem("registro", JSON.stringify(registro));
     localStorage.setItem("ultimoSave", Date.now());
 }
 
@@ -33,6 +34,11 @@ function carregar() {
         abasBox = Number(abasSalvas);
     }
 
+    const registroSalvo = localStorage.getItem("registro");
+    if (registroSalvo !== null) {
+        registro = JSON.parse(registroSalvo);
+    }
+
     const inventarioSalvo = localStorage.getItem("inventario");
     if (inventarioSalvo !== null) {
         inventario = JSON.parse(inventarioSalvo);
@@ -40,6 +46,11 @@ function carregar() {
         // Versão sem a aba de comidas
         if (inventario.comidas === undefined) {
             inventario.comidas = {};
+        }
+
+        // Versão sem a aba de diversos
+        if (inventario.diversos === undefined) {
+            inventario.diversos = {};
         }
     }
 }

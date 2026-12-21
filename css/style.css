@@ -52,6 +52,28 @@
     background: linear-gradient(#9fd8f0 var(--horizonte), #7cb85c var(--horizonte));
 }
 
+/* Registro do jogo, embaixo da área: rola quando passa da altura */
+.caixa-registro {
+    box-sizing: border-box;
+    height: 130px;
+    margin-top: 8px;
+    padding: 6px 8px;
+    border: 3px solid #000;
+    background-color: #f4f4f4;
+    font-size: 14px;
+    overflow-y: auto;
+}
+
+.caixa-registro p {
+    margin: 0 0 4px 0;
+}
+
+.horario {
+    margin-right: 8px;
+    color: #666;
+    font-weight: bold;
+}
+
 .pet-na-area {
     position: absolute;
 }
@@ -113,7 +135,7 @@
     border: 3px solid #000;
     background-color: #f4f4f4;
     padding: 12px;
-    width: 250px;
+    width: 290px;
 }
 
 .painel-pet h3 {
@@ -196,31 +218,32 @@
 
 /* ---------- Cesta de comida ---------- */
 
-/* 3 colunas de mesma largura: 6 espaços = 2 linhas */
+/* 3 colunas: 6 espaços = 2 linhas. Usa os mesmos quadrados do inventário. */
 .grade-cesta {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, 60px);
     gap: 6px;
 }
 
-.painel-pet .espaco-cesta {
-    border: 2px solid #000;
-    background-color: #fff8dc;
-    height: 40px;
-    box-sizing: border-box;
+/* Na cesta, os quadrados com comida são botões */
+.painel-pet button.quadrado {
     margin: 0;
-    font-size: 12px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
+    padding: 0;
     cursor: pointer;
 }
 
-.painel-pet .espaco-vazio {
-    border-style: dashed;
-    background-color: transparent;
+.painel-pet button.quadrado:hover {
+    background-color: #fff8dc;
+}
+
+/* Item que este pet não pode equipar */
+.quadrado-bloqueado {
+    opacity: 0.4;
+}
+
+.painel-pet .aviso-vazio {
+    margin-top: 0;
     color: #999;
-    cursor: default;
 }
 
 /* ---------- Box ---------- */

@@ -11,8 +11,8 @@ const tiposComida = {
 
 // fome: quanto recupera de fome
 // felicidade: quanto dá de felicidade para qualquer pet (0 nas comidas comuns)
-// chance: o peso no sorteio dos achados. Uma comida com chance 2 aparece
-//         duas vezes mais do que uma com chance 1.
+// chance: o peso no sorteio dos achados, comparado só com as outras comidas.
+//         Uma comida com chance 2 aparece duas vezes mais do que uma com chance 1.
 const comidas = {
     bife: { nome: "Bife", tipo: "carne", fome: 40, felicidade: 0, chance: 1 },
     maca: { nome: "Maçã", tipo: "fruta", fome: 40, felicidade: 0, chance: 1 },

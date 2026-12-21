@@ -120,11 +120,15 @@ function criarPet(nome, idEspecie) {
     };
 }
 
-// Calcula o valor de um atributo do pet: base da espécie x multiplicador.
-// Ex.: ataque base 14 x 1.07 = 14.98, que vira 15.
+// Quantos itens um pet pode ter equipados ao mesmo tempo
+const LIMITE_EQUIPADOS = 1;
+
+// Calcula o valor de um atributo do pet:
+// base da espécie x multiplicador + modificadores (itens, habilidades...).
+// Ex.: sorte base 10 x 1.04 = 10.4, que vira 10. Com um trevo (+5), 15.
 function calcularAtributo(pet, atributo) {
     const base = especies[pet.especie].atributosBase[atributo];
-    return Math.round(base * pet.multiplicadores[atributo]);
+    return Math.round(base * pet.multiplicadores[atributo]) + somarModificadores(pet, atributo);
 }
 
 // Devolve só os pets que estão ativos

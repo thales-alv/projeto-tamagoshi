@@ -20,8 +20,13 @@
     <!-- O jogo tem três partes lado a lado: a área, os botões e a tela aberta -->
     <main class="jogo">
 
-        <!-- Onde os pets andam. Eles são colocados pelo JavaScript (ui.js) -->
-        <div id="area-principal" class="area-principal"></div>
+        <div>
+            <!-- Onde os pets andam. Eles são colocados pelo JavaScript (ui.js) -->
+            <div id="area-principal" class="area-principal"></div>
+
+            <!-- O que aconteceu no jogo, com o horário -->
+            <div id="caixa-registro" class="caixa-registro"></div>
+        </div>
 
         <!-- Cada botão abre uma das telas ao lado. Clicar de novo fecha. -->
         <nav class="menu">
@@ -47,7 +52,7 @@
                 <div id="abas-inventario" class="abas"></div>
                 <div id="area-inventario" class="grade-inventario"></div>
                 <!-- Temporário: só para testar sem esperar os pets encontrarem -->
-                <button id="btn-nova-comida">+ Comida (teste)</button>
+                <button id="btn-novo-item">+ Item (teste)</button>
             </section>
         </div>
 
@@ -57,8 +62,10 @@
     <script src="js/sprites.js"></script>
     <script src="js/icones.js"></script>
     <script src="js/comidas.js"></script>
+    <script src="js/itens.js"></script>
     <script src="js/pet.js"></script>
     <script src="js/inventario.js"></script>
+    <script src="js/registro.js"></script>
     <script src="js/modificadores.js"></script>
     <script src="js/storage.js"></script>
     <script src="js/needs.js"></script>

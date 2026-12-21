@@ -1,21 +1,13 @@
 // Inventário: os itens do jogador, compartilhados por todos os pets.
 
-// Catálogo de consumíveis e equipáveis: os "modelos". Ainda vazio.
-// Formato planejado:
-//   "mochila": {
-//       nome: "Mochila", tipo: "equipavel", descricao: "...", chance: 1,
-//       modificadores: [{ atributo: "coleta", valor: 0.2 }]   // +20% de coleta
-//   }
-// As comidas têm um catálogo próprio, em comidas.js.
-const itens = {};
-
 // O que o jogador tem:
-// - consumiveis e comidas são empilhados: id -> quantidade. Ex.: { "maca": 12 }
+// - consumiveis, comidas e diversos são empilhados: id -> quantidade. Ex.: { "maca": 12 }
 // - equipaveis são guardados um a um: { item: "mochila", equipadoEm: null ou id do pet }
 let inventario = {
     consumiveis: {},
     equipaveis: [],
-    comidas: {}
+    comidas: {},
+    diversos: {}
 };
 
 // Nome de um item para mostrar na tela.
@@ -54,7 +46,14 @@ function guardarItem(idItem) {
         somarNaPilha(inventario.comidas, idItem);
     } else if (itens[idItem].tipo === "equipavel") {
         inventario.equipaveis.push({ item: idItem, equipadoEm: null });
+    } else if (itens[idItem].tipo === "diverso") {
+        somarNaPilha(inventario.diversos, idItem);
     } else {
         somarNaPilha(inventario.consumiveis, idItem);
     }
+}
+
+// Os itens equipados em um pet
+function itensEquipados(pet) {
+    return inventario.equipaveis.filter((equipavel) => equipavel.equipadoEm === pet.id);
 }

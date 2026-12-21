@@ -9,7 +9,7 @@ if (pets.length === 0) {
 }
 
 // Progresso offline: simula cada segundo que o jogo ficou fechado.
-// O "false" diz que o jogo estava fechado: os pets comem, mas não encontram itens.
+// O "false" diz que o jogo estava fechado: os pets só encontram comida.
 const tempoOcioso = segundosFora();
 avancarTempo(tempoOcioso, false);
 
@@ -87,10 +87,12 @@ botaoNovoPet.addEventListener("click", () => {
     }
 });
 
-// Temporário: coloca um achado sorteado no inventário, só para testar
-const botaoNovaComida = document.getElementById("btn-nova-comida");
-botaoNovaComida.addEventListener("click", () => {
-    guardarItem(sortearAchado());
+// Temporário: coloca um item no inventário, só para testar.
+// Aqui todos têm a mesma chance, para os raros aparecerem logo.
+const botaoNovoItem = document.getElementById("btn-novo-item");
+botaoNovoItem.addEventListener("click", () => {
+    const ids = Object.keys(comidas).concat(Object.keys(itens));
+    guardarItem(ids[Math.floor(Math.random() * ids.length)]);
     renderizarTudo();
 });
 

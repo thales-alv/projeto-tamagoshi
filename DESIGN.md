@@ -31,20 +31,24 @@ para eles prosperarem: melhorar o mundo, escolher os itens e decidir quem acompa
 ### Tela principal
 - A tela principal é a **área onde os pets ativos ficam**, andando de forma aleatória.
 - Ao lado ficam os botões **Pets** (estatísticas dos ativos), **Box** e **Inventário**: cada um abre a sua tela ao lado.
+- Embaixo da área fica o **registro**: os acontecimentos importantes, com o horário (os últimos 300).
+  Mostra os itens encontrados, o que os pets comeram, as cestas que ficaram vazias
+  e quando fome, higiene ou energia ficam críticas (inclusive o que aconteceu com o jogo fechado).
 - O cenário atual é **provisório**. Depois: área melhor, mais movimentos e interações entre os pets.
 
 ### Coleção, pets ativos e Box
 - O jogador pode ter muitos pets, mas só **até 3 ficam ativos**.
-- **Só os ativos simulam**: gastam necessidades e coletam. Com o jogo fechado, as necessidades passam e eles comem
-  da cesta, mas **não coletam** (ver "Em aberto").
+- **Só os ativos simulam**: gastam necessidades e coletam. Com o jogo fechado, tudo isso continua, mas a coleta
+  só encontra comida (ver "Coleta").
 - Os pets inativos ficam no **Box**, **pausados**: necessidades e atributos congelados até voltarem a ficar ativos.
 - O Box começa com **1 aba de 30 slots**. No futuro, novas abas podem ser desbloqueadas para aumentar a capacidade.
 
 ### Inventário
 - Estoque **compartilhado** por todos os pets.
-- Três abas: **consumíveis, equipáveis e comida**, em quadrados com o **ícone** e a quantidade de cada item.
+- Quatro abas: **consumíveis, equipáveis, comida e diversos**, em quadrados com o **ícone** e a quantidade de cada item.
   Os ícones atuais são **provisórios**. O inventário não tem limite.
 - Itens **consumíveis** e **comidas** ficam empilhados, com quantidade (ex.: "Maçã ×12").
+- Itens **diversos** não têm uso imediato: no futuro, são materiais para **receitas e fabricação** de outros itens.
 - Itens **equipáveis** ficam separados, um a um, porque cada um pode estar equipado num pet diferente.
 
 ### Necessidades e independência
@@ -64,16 +68,22 @@ para eles prosperarem: melhorar o mundo, escolher os itens e decidir quem acompa
 - Tipos atuais: carne, fruta e doce. Cada comida define a sua fome, felicidade e chance de ser encontrada.
 
 ### Coleta
-- Cada pet ativo encontra algo a cada **30 minutos**, com o jogo aberto.
+- Cada pet ativo encontra algo a cada **30 minutos**.
+- Com o jogo **aberto**, pode encontrar de tudo. Com ele **fechado**, só **comida**, e **4 vezes mais devagar** (a cada 2 horas).
+- Com o jogo **fechado**, se o pet estiver com fome e a cesta vazia, ele **come na hora** a comida que achou.
 - A felicidade muda esse tempo: 100 = metade (15 min), 75 = 50% mais rápido (20 min), 50 = normal,
   25 = demora 50% a mais (45 min), 0 = o dobro (60 min). Os valores entre eles são proporcionais.
+- O achado sai em **dois sorteios**: primeiro a categoria (diverso 50%, comida 30%, consumível 15%, equipável 5%),
+  depois o item dentro dela, pela sua `chance`. Categorias sem itens não entram na conta.
+- **No futuro:** os itens terão **raridades**, e o sorteio terá três etapas: **categoria → raridade → item**.
+- **Sorte:** a cada **50 pontos**, o pet sorteia um item a mais e fica só com o **mais raro** deles.
 - A velocidade muda **em tempo real** com os modificadores (felicidade, habilidades, equipáveis e, no futuro, outros).
 
 ### Atributos
 - **Vida, ataque, defesa, magia, velocidade e sorte.**
 - Mudam raramente (nível, itens, modificadores), ao contrário das necessidades.
 - Ficam numa **aba separada** do painel, mas sempre visíveis ao jogador.
-- A **sorte** liga o lado ocioso ao de batalha: influencia itens raros na coleta e golpes críticos.
+- A **sorte** liga o lado ocioso ao de batalha: influencia itens raros na coleta (ver "Coleta") e golpes críticos.
 
 ### Obtenção de pets
 - **Ovos** são recompensas de **missões e expedições**.
@@ -104,6 +114,20 @@ para eles prosperarem: melhorar o mundo, escolher os itens e decidir quem acompa
 |---|---|---|---|
 | **Consumível** | Comum | Efeito menor | Número limitado de usos |
 | **Equipável** | Raro | Efeito poderoso | Preso a um pet enquanto equipado |
+
+Itens atuais (catálogo em `itens.js`):
+
+| Item | Tipo | Efeito | Quem usa |
+|---|---|---|---|
+| Energético | Consumível | +20 de energia | Todos |
+| Desodorante | Consumível | +20 de higiene | Todos |
+| Bolinha | Consumível | +1 de felicidade, -10 de energia | Todos |
+| Carvão | Equipável | +1 de energia a cada hora | Só fogo |
+| Trevo de 4 folhas | Equipável | +5 de sorte | Só planta |
+| Esponja de banho | Equipável | +1 de higiene a cada hora | Todos |
+| Madeira, Pedra, Folha | Diverso | Nenhum ainda (materiais) | — |
+
+- Cada pet pode ter **1 item equipado** por vez.
 
 ### Mundo
 - Ambientes e melhorias dão **modificadores** aos atributos dos pets ativos.
@@ -147,6 +171,7 @@ Adicionar um item, um cômodo ou uma habilidade nova é **adicionar dados**, sem
 4. ✅ Aparência em pixel art (canvas), com cores por pet
 4.1 ✅ Comida, cestas, coleta e abas do inventário
 4.2 ✅ Tela principal com os pets andando e telas ao lado
+4.3 ✅ Registro do jogo e primeiros consumíveis e equipáveis
 5. ⬜ Sistema de modificadores (a base existe e já age na coleta)
 6. ⬜ Espécies, habilidades e personalidades
 7. ⬜ Inventário, coleta e itens
@@ -156,7 +181,6 @@ Adicionar um item, um cômodo ou uma habilidade nova é **adicionar dados**, sem
 11. ⬜ Breeding
 
 ## Em aberto
-- Coleta com o jogo fechado: talvez permitir, com um limitador, sem tirar a vantagem de quem joga mais.
 - Tabela de vantagens entre elementos.
 - Quantas abas do Box podem existir e como são desbloqueadas.
 - Duração das missões e expedições; como os ovos são chocados.

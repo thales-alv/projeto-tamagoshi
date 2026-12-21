@@ -3,6 +3,7 @@
 // mas a lógica nunca mexe na tela.
 
 const areaPrincipal = document.getElementById("area-principal");
+const caixaRegistro = document.getElementById("caixa-registro");
 const areaAtivos = document.getElementById("area-ativos");
 const txtBoxInfo = document.getElementById("txt-box-info");
 const abasBoxEl = document.getElementById("abas-box");
@@ -32,8 +33,8 @@ let petsNaArea = {};
 // Estado da interface (o que está aberto). Não é salvo: é só da tela.
 let abaPrincipal = null;       // "pets", "box", "inventario" ou null (nenhuma aberta)
 let abaBoxAtual = 0;           // qual aba do Box está aberta (0 = a primeira)
-let abaInventarioAtual = "comidas";   // "consumiveis", "equipaveis" ou "comidas"
-let abaDoPainel = {};          // id do pet -> "necessidades", "cesta" ou "atributos"
+let abaInventarioAtual = "comidas";   // "consumiveis", "equipaveis", "comidas" ou "diversos"
+let abaDoPainel = {};          // id do pet -> "necessidades", "cesta", "itens" ou "atributos"
 
 // ---------- Peças reutilizáveis ----------
 
@@ -169,25 +170,30 @@ function criarPainel(pet) {
     painel.appendChild(criarElemento("h3", undefined, pet.nome));
     painel.appendChild(criarElemento("p", undefined, especie.nome + " · " + elementos[especie.elemento].nome));
 
-    // Abas do painel: três botões e três conteúdos
+    // Abas do painel: quatro botões e quatro conteúdos
     const barraAbas = criarElemento("div", "abas");
     const conteudoNecessidades = criarElemento("div");
     const conteudoCesta = criarElemento("div");
+    const conteudoItens = criarElemento("div");
     const conteudoAtributos = criarElemento("div");
 
     const botaoNecessidades = criarBotao("Necessidades", () => selecionarAbaPainel(pet, "necessidades"));
     const botaoCesta = criarBotao("Cesta", () => selecionarAbaPainel(pet, "cesta"));
+    const botaoItens = criarBotao("Itens", () => selecionarAbaPainel(pet, "itens"));
     const botaoAtributos = criarBotao("Atributos", () => selecionarAbaPainel(pet, "atributos"));
     botaoNecessidades.className = "aba";
     botaoCesta.className = "aba";
+    botaoItens.className = "aba";
     botaoAtributos.className = "aba";
     barraAbas.appendChild(botaoNecessidades);
     barraAbas.appendChild(botaoCesta);
+    barraAbas.appendChild(botaoItens);
     barraAbas.appendChild(botaoAtributos);
 
     painel.appendChild(barraAbas);
     painel.appendChild(conteudoNecessidades);
     painel.appendChild(conteudoCesta);
+    painel.appendChild(conteudoItens);
     painel.appendChild(conteudoAtributos);
 
     // Conteúdo da aba Necessidades: estado, resumo da cesta, próximo achado, barras e ações
@@ -207,6 +213,7 @@ function criarPainel(pet) {
         abas: {
             necessidades: { botao: botaoNecessidades, conteudo: conteudoNecessidades },
             cesta: { botao: botaoCesta, conteudo: conteudoCesta },
+            itens: { botao: botaoItens, conteudo: conteudoItens },
             atributos: { botao: botaoAtributos, conteudo: conteudoAtributos }
         }
     };
@@ -215,6 +222,7 @@ function criarPainel(pet) {
 
     // Conteúdo das outras abas
     preencherCesta(conteudoCesta, pet);
+    preencherItens(conteudoItens, pet);
     preencherAtributos(conteudoAtributos, pet);
 
     // Fora das abas: guardar no Box
@@ -251,39 +259,123 @@ function preencherCesta(recipiente, pet) {
     const grade = criarElemento("div", "grade-cesta");
     for (let i = 0; i < LIMITE_CESTA; i++) {
         if (i < pet.cesta.length) {
-            const botao = criarBotao(nomeDoItem(pet.cesta[i]), () => {
+            const botao = criarBotao("", () => {
                 tirarDaCesta(pet, i);
                 renderizarTudo();
             });
-            botao.className = "espaco-cesta";
-            botao.title = "Clique para devolver ao inventário";
+            botao.className = "quadrado";
+            preencherQuadrado(botao, pet.cesta[i], 1);
+            botao.title = botao.title + " (clique para devolver ao inventário)";
             grade.appendChild(botao);
         } else {
-            grade.appendChild(criarElemento("div", "espaco-cesta espaco-vazio", "vazio"));
+            grade.appendChild(criarElemento("div", "quadrado quadrado-vazio"));
         }
     }
     recipiente.appendChild(grade);
 
     // As comidas do inventário: clicar coloca uma na cesta
     recipiente.appendChild(criarElemento("p", undefined, "Colocar na cesta:"));
+    const gradeComidas = criarElemento("div", "grade-cesta");
     let temComida = false;
 
     for (const idComida in comidas) {
         const quantidade = inventario.comidas[idComida];
         if (quantidade !== undefined) {
             temComida = true;
-            recipiente.appendChild(criarBotao(nomeDoItem(idComida) + " ×" + quantidade, () => {
+            const botao = criarBotao("", () => {
                 if (colocarNaCesta(pet, idComida)) {
                     renderizarTudo();
                 } else {
                     mostrarModal("A cesta de " + pet.nome + " está cheia.");
                 }
-            }));
+            });
+            botao.className = "quadrado";
+            preencherQuadrado(botao, idComida, quantidade);
+            gradeComidas.appendChild(botao);
         }
     }
 
-    if (!temComida) {
+    if (temComida) {
+        recipiente.appendChild(gradeComidas);
+    } else {
         recipiente.appendChild(criarElemento("p", undefined, "Nenhuma comida no inventário."));
+    }
+}
+
+// Coloca a aba Itens de um pet dentro do recipiente:
+// o que ele tem equipado, os equipáveis livres e os consumíveis
+function preencherItens(recipiente, pet) {
+    // Equipado: clicar tira o item do pet
+    recipiente.appendChild(criarElemento("p", undefined, "Equipado:"));
+    const gradeEquipado = criarElemento("div", "grade-cesta");
+    const equipados = itensEquipados(pet);
+
+    for (let i = 0; i < LIMITE_EQUIPADOS; i++) {
+        if (i < equipados.length) {
+            const botao = criarBotao("", () => {
+                desequipar(equipados[i]);
+                renderizarTudo();
+            });
+            botao.className = "quadrado";
+            preencherQuadrado(botao, equipados[i].item, 1);
+            botao.title = botao.title + " (clique para tirar)";
+            gradeEquipado.appendChild(botao);
+        } else {
+            gradeEquipado.appendChild(criarElemento("div", "quadrado quadrado-vazio"));
+        }
+    }
+    recipiente.appendChild(gradeEquipado);
+
+    // Equipáveis que não estão em nenhum pet: clicar equipa
+    const gradeEquipar = criarElemento("div", "grade-cesta");
+    for (const equipavel of inventario.equipaveis) {
+        if (equipavel.equipadoEm === null && itens[equipavel.item] !== undefined) {
+            const botao = criarBotao("", () => {
+                if (equipar(pet, equipavel)) {
+                    renderizarTudo();
+                } else {
+                    const elemento = elementos[itens[equipavel.item].elemento].nome;
+                    mostrarModal(nomeDoItem(equipavel.item) + " só pode ser equipado por pets do elemento " + elemento + ".");
+                }
+            });
+            botao.className = "quadrado";
+            preencherQuadrado(botao, equipavel.item, 1);
+            if (!podeEquipar(pet, equipavel.item)) {
+                botao.classList.add("quadrado-bloqueado");
+            }
+            gradeEquipar.appendChild(botao);
+        }
+    }
+    mostrarGrade(recipiente, "Equipar:", gradeEquipar, "Nenhum equipável livre.");
+
+    // Consumíveis: clicar usa um no pet
+    const gradeUsar = criarElemento("div", "grade-cesta");
+    for (const idItem in inventario.consumiveis) {
+        if (itens[idItem] !== undefined) {
+            const botao = criarBotao("", () => {
+                const motivo = motivoParaNaoUsar(pet, idItem);
+                if (motivo !== null) {
+                    mostrarModal(motivo);
+                    return;
+                }
+                usarConsumivel(pet, idItem);
+                renderizarTudo();
+            });
+            botao.className = "quadrado";
+            preencherQuadrado(botao, idItem, inventario.consumiveis[idItem]);
+            gradeUsar.appendChild(botao);
+        }
+    }
+    mostrarGrade(recipiente, "Usar:", gradeUsar, "Nenhum consumível.");
+}
+
+// Coloca um título e uma grade no recipiente. Se a grade está vazia, mostra um aviso.
+function mostrarGrade(recipiente, titulo, grade, aviso) {
+    recipiente.appendChild(criarElemento("p", undefined, titulo));
+    if (grade.children.length > 0) {
+        recipiente.appendChild(grade);
+    } else {
+        recipiente.appendChild(criarElemento("p", "aviso-vazio", aviso));
     }
 }
 
@@ -292,7 +384,16 @@ function preencherAtributos(recipiente, pet) {
     for (const atributo in especies[pet.especie].atributosBase) {
         const linha = criarElemento("div", "linha-atributo");
         linha.appendChild(criarElemento("span", undefined, NOMES_ATRIBUTOS[atributo]));
-        linha.appendChild(criarElemento("strong", undefined, calcularAtributo(pet, atributo)));
+
+        // Com modificador, mostra quanto ele soma. Ex.: "15 (+5)"
+        let valor = calcularAtributo(pet, atributo);
+        const bonus = somarModificadores(pet, atributo);
+        if (bonus > 0) {
+            valor = valor + " (+" + bonus + ")";
+        } else if (bonus < 0) {
+            valor = valor + " (" + bonus + ")";
+        }
+        linha.appendChild(criarElemento("strong", undefined, valor));
         recipiente.appendChild(linha);
     }
 
@@ -397,7 +498,8 @@ const LINHAS_INVENTARIO = 4;
 const ABAS_INVENTARIO = {
     consumiveis: "Consumíveis",
     equipaveis: "Equipáveis",
-    comidas: "Comida"
+    comidas: "Comida",
+    diversos: "Diversos"
 };
 
 // Desenha os botões das abas do inventário e o conteúdo da aba aberta
@@ -422,7 +524,15 @@ function renderizarInventario() {
 
     for (let i = 0; i < total; i++) {
         if (i < conteudo.length) {
-            areaInventario.appendChild(criarQuadradoItem(conteudo[i].id, conteudo[i].quantidade));
+            const quadrado = criarQuadradoItem(conteudo[i].id, conteudo[i].quantidade);
+
+            // Equipado em algum pet: marca com "E" e diz em qual
+            const dono = pets.find((pet) => pet.id === conteudo[i].equipadoEm);
+            if (dono !== undefined) {
+                quadrado.appendChild(criarElemento("span", "quantidade", "E"));
+                quadrado.title = quadrado.title + " (equipado em " + dono.nome + ")";
+            }
+            areaInventario.appendChild(quadrado);
         } else {
             areaInventario.appendChild(criarElemento("div", "quadrado quadrado-vazio"));
         }
@@ -435,12 +545,12 @@ function conteudoDaAba(aba) {
 
     if (aba === "equipaveis") {
         for (const equipavel of inventario.equipaveis) {
-            conteudo.push({ id: equipavel.item, quantidade: 1 });
+            conteudo.push({ id: equipavel.item, quantidade: 1, equipadoEm: equipavel.equipadoEm });
         }
         return conteudo;
     }
 
-    // Consumíveis e comidas são pilhas: id -> quantidade
+    // Consumíveis, comidas e diversos são pilhas: id -> quantidade
     for (const id in inventario[aba]) {
         conteudo.push({ id: id, quantidade: inventario[aba][id] });
     }
@@ -454,9 +564,16 @@ function quadradosDoInventario(quantosItens) {
     return linhas * COLUNAS_INVENTARIO;
 }
 
-// Cria o quadrado de um item: ícone, quantidade e os detalhes ao parar o mouse
+// Cria o quadrado de um item no inventário
 function criarQuadradoItem(idItem, quantidade) {
     const quadrado = criarElemento("div", "quadrado");
+    preencherQuadrado(quadrado, idItem, quantidade);
+    return quadrado;
+}
+
+// Coloca um item dentro de um quadrado: ícone, quantidade e os detalhes
+// ao parar o mouse. Usado no inventário (div) e na cesta (botões).
+function preencherQuadrado(quadrado, idItem, quantidade) {
     quadrado.title = descricaoDoItem(idItem);
 
     if (icones[idItem] !== undefined) {
@@ -471,7 +588,6 @@ function criarQuadradoItem(idItem, quantidade) {
     if (quantidade > 1) {
         quadrado.appendChild(criarElemento("span", "quantidade", quantidade));
     }
-    return quadrado;
 }
 
 // Texto com os detalhes de um item. Ex.: "Maçã · Fruta · +40 de fome"
@@ -480,12 +596,51 @@ function descricaoDoItem(idItem) {
     if (comida !== undefined) {
         return comida.nome + " · " + tiposComida[comida.tipo].nome + " · +" + comida.fome + " de fome";
     }
-    return nomeDoItem(idItem);
+
+    const item = itens[idItem];
+    if (item === undefined) {
+        return nomeDoItem(idItem);
+    }
+    let texto = item.nome + " · " + item.descricao;
+    if (item.elemento !== undefined) {
+        texto = texto + " · só para " + elementos[item.elemento].nome;
+    }
+    return texto;
+}
+
+// ---------- Registro ----------
+
+// Mostra os acontecimentos, com o mais novo em cima
+function renderizarRegistro() {
+    caixaRegistro.innerHTML = "";
+
+    if (registro.length === 0) {
+        caixaRegistro.appendChild(criarElemento("p", undefined, "Nada aconteceu ainda."));
+        return;
+    }
+
+    for (let i = registro.length - 1; i >= 0; i--) {
+        const linha = criarElemento("p");
+        linha.appendChild(criarElemento("span", "horario", formatarHorario(registro[i].horario)));
+        linha.appendChild(criarElemento("span", undefined, registro[i].texto));
+        caixaRegistro.appendChild(linha);
+    }
+}
+
+// Transforma um horário em "14:32" ou, se não foi hoje, em "20/12 14:32"
+function formatarHorario(horario) {
+    const data = new Date(horario);
+    const hora = data.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+
+    if (data.toDateString() === new Date().toDateString()) {
+        return hora;
+    }
+    return data.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }) + " " + hora;
 }
 
 // ---------- Desenhar e atualizar ----------
 
-// Apaga e recria a área, os painéis, o Box e o inventário.
+// Apaga e recria a área, os painéis, o Box, o inventário e o registro.
 // Usado quando algo muda de lugar: ativar, guardar, novo pet, comida.
 function renderizarTudo() {
     areaAtivos.innerHTML = "";
@@ -502,6 +657,7 @@ function renderizarTudo() {
     renderizarArea();
     renderizarBox();
     renderizarInventario();
+    renderizarRegistro();
     atualizarTela();
 }
 
